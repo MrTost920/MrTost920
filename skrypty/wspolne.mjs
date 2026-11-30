@@ -1,12 +1,10 @@
-// Dane wspólne dla generatora grafik i bota zgłoszeń: pytania quizu, opcje głosowania, plik z wynikami.
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
-import path from 'node:path'
+// Dane wspólne dla generatora grafik i serwera profil.tostprox.xyz: pytania quizu i opcje głosowania.
+// Serwer importuje ten plik, więc nic tu nie może sięgać do dysku ani sieci.
 
-export const KORZEN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const PLIK = path.join(KORZEN, 'dane', 'interakcje.json')
+// Adres serwera, który rysuje karty quizu i głosowania na żywo i zapisuje kliknięcia.
+export const ADRES = 'https://profil.tostprox.xyz'
 
-// Pytania quizu: własne, krótkie. NIE zmieniaj kolejności ani nie usuwaj (numer pytania jest w tytułach zgłoszeń);
+// Pytania quizu: własne, krótkie. NIE zmieniaj kolejności ani nie usuwaj (wyniki są zapisane pod numerem pytania);
 // nowe dopisuj na końcu. c = indeks poprawnej odpowiedzi.
 export const QUIZ = [
   { q: 'Jaki jest adres rozgłoszeniowy podsieci 192.168.88.0/26?', a: ['192.168.88.255', '192.168.88.63', '192.168.88.64', '192.168.88.127'], c: 1, e: 'Maska /26 daje bloki po 64 adresy: 0–63. Ostatni adres bloku, .63, to adres rozgłoszeniowy.' },
@@ -25,26 +23,14 @@ export const QUIZ = [
   { q: 'Który znacznik HTML5 oznacza główną treść strony?', a: ['<main>', '<body>', '<section>', '<article>'], c: 0, e: '<main> występuje raz na stronie i zawiera jej główną treść.' },
 ]
 
-// Głosowanie na stream: stałe identyfikatory (są w tytułach zgłoszeń).
+// Głosowanie na stream. Identyfikatory w adresach (slug) nie mogą się zmieniać.
 export const GLOS_PYTANIE = 'W co mam zagrać na następnym streamie?'
 export const GLOS_OPCJE = ['CS2', 'Minecraft', 'Roblox', 'VALORANT', 'GTA RP']
+export const slug = (o) => o.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 // Numer dnia (dzień w Polsce), z którego wynika pytanie quizu.
-export function dzisPL() {
-  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map((x) => [x.type, x.value]))
+export function dzisPL(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]))
   return Math.floor(Date.UTC(+p.year, +p.month - 1, +p.day) / 864e5)
 }
-export const pytanieDnia = () => dzisPL() % QUIZ.length
-
-export async function wczytajDane() {
-  try { return JSON.parse(await readFile(PLIK, 'utf8')) } catch { return { glosy: {}, quiz: {}, ostatnie: [] } }
-}
-export async function zapiszDane(d) {
-  await mkdir(path.dirname(PLIK), { recursive: true })
-  await writeFile(PLIK, JSON.stringify(d, null, 2) + '\n')
-}
-
-// Linki do gotowych zgłoszeń (tytuł w ustalonym formacie, który rozpoznaje bot).
-export const linkZgloszenia = (repo, tytul, tresc) => `https://github.com/${repo}/issues/new?title=${encodeURIComponent(tytul)}&body=${encodeURIComponent(tresc)}`
-export const tytulQuiz = (nr, litera) => `Quiz ${nr + 1}: ${litera}`
-export const tytulGlos = (opcja) => `Głos: ${opcja}`
+export const pytanieDnia = (d) => dzisPL(d) % QUIZ.length

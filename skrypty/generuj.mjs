@@ -10,10 +10,14 @@
 //   warsztat   technologie
 //   kod        aktywność na GitHubie z całego roku (GraphQL, tylko z GITHUB_TOKEN)
 //   aktywnosc  ostatnie publiczne zdarzenia na GitHubie
+//   o-mnie     krótko o mnie i kilka liczb
+//   glos-*     przyciski głosowania (karty quizu i głosowania rysuje na żywo serwer profil.tostprox.xyz)
 import { writeFile, mkdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { QUIZ, GLOS_PYTANIE, GLOS_OPCJE, pytanieDnia, wczytajDane, linkZgloszenia, tytulQuiz, tytulGlos } from './wspolne.mjs'
+import { GLOS_PYTANIE, GLOS_OPCJE, ADRES, slug } from './wspolne.mjs'
+import { MOTYWY, SANS, MONO, ANIM_OFF, LITERY, esc, lp, karta, lam } from './wyglad.mjs'
+import { glosPrzycisk } from './karty-interakcji.mjs'
 
 const KATALOG = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets')
 
@@ -56,38 +60,11 @@ const WARSZTAT = [
   ['Szkoła', ['INF.02: systemy i sieci', 'INF.03: aplikacje i bazy', 'Windows Server', 'Cisco IOS']],
 ]
 
-/* ================= wygląd ================= */
-const MOTYWY = {
-  ciemny: { bg: '#0c0a09', raise: '#14110f', raise2: '#1b1714', linia: '#2a241f', text: '#f6f0e9', text2: '#b3a99e', text3: '#877c71', accent: '#f39a3d', accentHi: '#f8b366', accentInk: '#1c0d02', live: '#5ad08f', off: '#f27c6e', brak: '#241f1b', srednio: '#e2a84a', kick: '#53fc18', chleb: '#e9b46d', skorka: '#a8642a', metal: '#3a322b' },
-  jasny: { bg: '#faf6f1', raise: '#ffffff', raise2: '#f3ece4', linia: '#e4d9cc', text: '#1f1712', text2: '#5c5047', text3: '#857669', accent: '#c96a12', accentHi: '#e07f1f', accentInk: '#ffffff', live: '#1f8f55', off: '#c8473a', brak: '#ece3d8', srednio: '#b7791f', kick: '#2c9b0b', chleb: '#e2a65a', skorka: '#9a5a22', metal: '#d8cdbf' },
-}
-const SANS = "'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif"
-const MONO = "ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace"
-const ANIM_OFF = '@media (prefers-reduced-motion: reduce) { * { animation: none !important } }'
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+/* ================= wygląd (paleta i ramka w wyglad.mjs) ================= */
 const TZ = 'Europe/Warsaw'
 const czasPL = (d) => new Intl.DateTimeFormat('pl-PL', { timeZone: TZ, day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(d)
-const lp = (n, a, b, c) => (n === 1 ? a : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? b : c)
 const proc = (x) => (x >= 99.95 ? '100' : x.toFixed(2).replace('.', ',')) + '%'
 
-// Ramka karty: zaokrąglony prostokąt z cienką linią, opcjonalny tytuł i podtytuł.
-function karta(k, W, H, etykieta, tresc, { tytul, podtytul, styl = '' } = {}) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etykieta)}">
-  <style>${styl} ${ANIM_OFF}</style>
-  <rect width="${W}" height="${H}" rx="22" fill="${k.bg}"/>
-  <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="21.5" fill="none" stroke="${k.linia}"/>
-  ${tytul ? `<text x="48" y="60" font-family="${SANS}" font-size="30" font-weight="700" letter-spacing="-.5" fill="${k.text}">${tytul}</text>` : ''}
-  ${podtytul ? `<text x="48" y="88" font-family="${SANS}" font-size="17" fill="${k.text2}">${podtytul}</text>` : ''}
-  ${tresc}
-</svg>`
-}
-// Łamanie tekstu na linie po szacowanej szerokości znaków.
-function lam(tekst, maks) {
-  const linie = []; let l = ''
-  for (const s of tekst.split(' ')) { if ((l + ' ' + s).trim().length > maks) { linie.push(l); l = s } else l = (l + ' ' + s).trim() }
-  if (l) linie.push(l)
-  return linie
-}
 async function pobierz(url, opcje = {}) {
   const r = await fetch(url, { ...opcje, headers: { 'user-agent': 'MrTost920-profile', ...(opcje.headers || {}) }, signal: AbortSignal.timeout(15000) })
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`)
@@ -414,68 +391,12 @@ function oMnie(k) {
   return karta(k, W, fy + 88 + 40, 'O mnie: uczę się na technika informatyka i sam hostuję swoje aplikacje', tekst + kafle, { tytul: 'O mnie', podtytul: 'Maciej, w sieci MrTost · Mława' })
 }
 
-/* ================= quiz dnia ================= */
-const LITERY = ['A', 'B', 'C', 'D']
-function quizKarta(k, nr, dane) {
-  const W = 1200, p = QUIZ[nr]
-  const odp = Object.entries((dane.quiz || {})[nr] || {}), dobrze = odp.filter(([, x]) => x.ok).length
-  const linie = lam(p.q, 62)
-  const ostatni = (dane.ostatnie || []).filter((x) => x.typ === 'quiz').slice(0, 5)
-  const yS = 140 + linie.length * 40
-  const H = yS + (ostatni.length ? 92 : 44)
-  let cx = 48
-  const chipy = ostatni.map((o) => { const t = '@' + o.login, w = t.length * 9 + 44; const r = `<g transform="translate(${cx} ${yS + 26})"><rect width="${w}" height="32" rx="16" fill="${k.raise}" stroke="${k.linia}"/><circle cx="18" cy="16" r="5" fill="${o.ok ? k.live : k.off}"/><text x="30" y="21" font-family="${MONO}" font-size="14" fill="${k.text2}">${esc(t)}</text></g>`; cx += w + 8; return cx > W - 300 ? '' : r }).join('')
-  return karta(k, W, H, `Quiz INF dnia: ${p.q}`, `
-  <text x="${W - 48}" y="60" text-anchor="end" font-family="${MONO}" font-size="14" fill="${k.text3}">pytanie ${nr + 1} z ${QUIZ.length} · nowe o północy</text>
-  ${linie.map((l, i) => `<text x="48" y="${146 + i * 40}" font-family="${SANS}" font-size="31" font-weight="700" letter-spacing="-.4" fill="${k.text}">${esc(l)}</text>`).join('')}
-  <text x="48" y="${yS + 6}" font-family="${SANS}" font-size="16" fill="${k.text3}">${odp.length ? `Odpowiedziało ${odp.length} ${lp(odp.length, 'osoba', 'osoby', 'osób')} · dobrze ${Math.round((dobrze / odp.length) * 100)}%${ostatni.length ? ' · ostatnio:' : ''}` : 'Bądź pierwszą osobą, która odpowie.'}</text>
-  ${chipy}`, { tytul: 'Quiz INF dnia', podtytul: 'Kliknij odpowiedź: otworzy się gotowe zgłoszenie, a bot od razu odpisze, czy dobrze' })
-}
-function odpowiedzPrzycisk(k, p, i) {
-  const W = 590, H = 96
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Odpowiedź ${LITERY[i]}: ${esc(p.a[i])}">
-  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="${k.bg}" stroke="${k.linia}" stroke-width="1.5"/>
-  <rect x="22" y="22" width="52" height="52" rx="14" fill="${k.raise2}" stroke="${k.accent}" stroke-width="1.5"/>
-  <text x="48" y="57" text-anchor="middle" font-family="${MONO}" font-size="24" font-weight="800" fill="${k.accent}">${LITERY[i]}</text>
-  <text x="94" y="56" font-family="${p.a[i].length < 28 && /[<{/.-]|^\d/.test(p.a[i]) ? MONO : SANS}" font-size="21" font-weight="600" fill="${k.text}">${esc(p.a[i])}</text>
-  <path d="M ${W - 46} ${H / 2} h 14 m -6 -6 l 6 6 -6 6" fill="none" stroke="${k.text3}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`
-}
-
-/* ================= głosowanie ================= */
-function glosowanie(k, dane) {
-  const W = 1200, glosy = Object.values(dane.glosy || {}), suma = glosy.length
-  const liczby = GLOS_OPCJE.map((o) => [o, glosy.filter((g) => g.opcja === o).length])
-  const max = Math.max(0, ...liczby.map(([, n]) => n))
-  const H = 120 + GLOS_OPCJE.length * 54 + 44
-  const paski = liczby.map(([o, n], i) => {
-    const y = 122 + i * 54, prowadzi = n > 0 && n === max, w = suma ? (n / suma) * 760 : 0
-    return `<text x="48" y="${y + 25}" font-family="${SANS}" font-size="20" font-weight="${prowadzi ? 700 : 500}" fill="${k.text}">${esc(o)}</text>
-      <rect x="230" y="${y + 6}" width="760" height="28" rx="9" fill="${k.raise}"/>
-      ${w ? `<rect class="pas" style="animation-delay:${i * 0.08}s" x="230" y="${y + 6}" width="${Math.max(12, w).toFixed(1)}" height="28" rx="9" fill="${prowadzi ? k.accent : k.metal}"/>` : ''}
-      <text x="${W - 48}" y="${y + 26}" text-anchor="end" font-family="${MONO}" font-size="17" font-weight="${prowadzi ? 700 : 500}" fill="${prowadzi ? k.accent : k.text2}">${suma ? Math.round((n / suma) * 100) : 0}% · ${n}</text>`
-  }).join('')
-  return karta(k, W, H, `${GLOS_PYTANIE} ${liczby.map(([o, n]) => `${o}: ${n}`).join(', ')}`, `
-  <text x="${W - 48}" y="60" text-anchor="end" font-family="${MONO}" font-size="14" fill="${k.text3}">${suma} ${lp(suma, 'głos', 'głosy', 'głosów')} · jeden na konto</text>
-  ${paski}`, { tytul: GLOS_PYTANIE, podtytul: 'Zagłosuj przyciskiem pod spodem. Swój głos możesz zmienić w każdej chwili', styl: '.pas { transform-origin: 230px 0; animation: pas 1s cubic-bezier(.23,1,.32,1) both } @keyframes pas { from { transform: scaleX(0) } }' })
-}
-function glosPrzycisk(k, o) {
-  const W = 228, H = 64
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Głosuj na ${esc(o)}">
-  <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="16" fill="${k.raise}" stroke="${k.linia}" stroke-width="1.5"/>
-  <text x="${W / 2}" y="${H / 2 + 7}" text-anchor="middle" font-family="${SANS}" font-size="19" font-weight="650" fill="${k.text}"><tspan fill="${k.accent}">+1 </tspan>${esc(o)}</text>
-</svg>`
-}
-
 /* ================= README ================= */
-// Cały README składany z jednego szablonu, bo linki quizu zmieniają się codziennie.
-function readme(login, nr) {
-  const repo = `${login}/${login}`
+// Cały README składany z jednego szablonu. Karty quizu i głosowania są na serwerze profil.tostprox.xyz.
+function readme(login) {
   const obraz = (plik, alt, szer = '100%') => `<picture><source media="(prefers-color-scheme: light)" srcset="assets/${plik}-jasny.svg"><img src="assets/${plik}-ciemny.svg" width="${szer}" alt="${esc(alt)}"></picture>`
   const blok = (plik, alt, link) => (link ? `<a href="${link}">${obraz(plik, alt)}</a>` : obraz(plik, alt))
-  const p = QUIZ[nr]
-  const trescQuiz = 'Kliknij zielony przycisk „Create” (Utwórz zgłoszenie) na dole. Bot w kilka sekund odpisze, czy to dobra odpowiedź, i doda Cię do statystyk na profilu.'
-  const trescGlos = 'Kliknij zielony przycisk „Create” (Utwórz zgłoszenie) na dole, żeby oddać głos. Bot go policzy i zamknie zgłoszenie.'
+  const zywy = (plik, alt, szer = '100%') => `<picture><source media="(prefers-color-scheme: light)" srcset="${ADRES}/karta/${plik}.svg?m=jasny"><img src="${ADRES}/karta/${plik}.svg?m=ciemny" width="${szer}" alt="${esc(alt)}"></picture>`
   return `<!-- Ten plik generuje skrypty/generuj.mjs: zmiany wprowadzaj w skrypcie, nie tutaj. -->
 ${blok('naglowek', 'Maciej Nowakowski (MrTost). Piszę aplikacje i sam je hostuję.', 'https://mrtost.tostprox.xyz')}
 
@@ -495,16 +416,16 @@ ${blok('homelab', 'Dostępność moich usług z ostatnich 30 dni', 'https://stat
   ${PROJEKTY.map((x) => `<a href="${x.url}">${obraz('projekt-' + x.id, `${x.nazwa}: ${x.opis}`, '49%')}</a>`).join('\n  ')}
 </p>
 
-${blok('quiz', `Quiz INF dnia: ${p.q}`)}
+<a href="${ADRES}/quiz">${zywy('quiz', 'Quiz INF dnia: dzisiejsze pytanie')}</a>
 
 <p align="center">
-  ${p.a.map((_, i) => `<a href="${linkZgloszenia(repo, tytulQuiz(nr, LITERY[i]), trescQuiz)}">${obraz(`odpowiedz-${LITERY[i].toLowerCase()}`, `Odpowiedź ${LITERY[i]}: ${p.a[i]}`, '49%')}</a>`).join('\n  ')}
+  ${LITERY.map((l) => `<a href="${ADRES}/q/${l.toLowerCase()}">${zywy(`odpowiedz-${l.toLowerCase()}`, `Odpowiedź ${l}`, '49%')}</a>`).join('\n  ')}
 </p>
 
-${blok('glosowanie', GLOS_PYTANIE)}
+<a href="${ADRES}/glos">${zywy('glosowanie', GLOS_PYTANIE)}</a>
 
 <p align="center">
-  ${GLOS_OPCJE.map((o) => `<a href="${linkZgloszenia(repo, tytulGlos(o), trescGlos)}">${obraz('glos-' + o.toLowerCase().replace(/[^a-z0-9]+/g, '-'), `Głosuj na ${o}`, '19%')}</a>`).join('\n  ')}
+  ${GLOS_OPCJE.map((o) => `<a href="${ADRES}/g/${slug(o)}">${obraz('glos-' + slug(o), `Głosuj na ${o}`, '19%')}</a>`).join('\n  ')}
 </p>
 
 ${blok('warsztat', 'Warsztat: JavaScript, Node.js, React, PHP, SQL, Proxmox, Debian, Nginx, MikroTik, WireGuard')}
@@ -524,7 +445,7 @@ Każdą grafikę rysuje skrypt z tego repozytorium ([\`skrypty/generuj.mjs\`](sk
 - **pingu z serwera GitHuba** do każdego projektu przy odświeżeniu,
 - **GitHuba**: kalendarz kontrybucji, serie i języki.
 
-Quiz i głosowanie działają na zgłoszeniach (Issues): przycisk otwiera gotowe zgłoszenie, a bot ([\`skrypty/bot.mjs\`](skrypty/bot.mjs)) liczy odpowiedź, odpisuje, zamyka zgłoszenie i przerysowuje karty. Liczy się tytuł zgłoszenia, jeden głos na konto.
+Quiz i głosowanie to mój mały serwer ([\`serwer/serwer.mjs\`](serwer/serwer.mjs)) na tym samym Proxmoksie. Kliknięcie odpowiedzi albo gry od razu pokazuje wynik, a karty na profilu rysuje on na żywo z aktualnymi liczbami. Nie trzeba konta na GitHubie, a jedyne, co zapamiętuję, to losowy identyfikator w ciasteczku (żeby jedna przeglądarka miała jeden głos).
 
 </details>
 `
@@ -549,12 +470,7 @@ for (const p of PROJEKTY) await dlaMotywow(`projekt-${p.id}`, (k) => projekt(k, 
 await dlaMotywow('warsztat', (k) => warsztat(k))
 await dlaMotywow('o-mnie', (k) => oMnie(k))
 
-// interakcje: quiz dnia i głosowanie (dane zapisuje bot zgłoszeń)
-const interakcje = await wczytajDane(), nr = pytanieDnia()
-await dlaMotywow('quiz', (k) => quizKarta(k, nr, interakcje))
-for (const [i, l] of LITERY.entries()) await dlaMotywow(`odpowiedz-${l.toLowerCase()}`, (k) => odpowiedzPrzycisk(k, QUIZ[nr], i))
-await dlaMotywow('glosowanie', (k) => glosowanie(k, interakcje))
-for (const o of GLOS_OPCJE) await dlaMotywow(`glos-${o.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, (k) => glosPrzycisk(k, o))
+for (const o of GLOS_OPCJE) await dlaMotywow(`glos-${slug(o)}`, (k) => glosPrzycisk(k, o))
 
 const token = process.env.GITHUB_TOKEN, login = process.env.GITHUB_REPOSITORY_OWNER || process.env.LOGIN || 'MrTost920'
 const gh = token ? await proba('kod', () => daneGitHub(login, token)) : null
@@ -562,5 +478,5 @@ if (gh || !token) await dlaMotywow('kod', (k) => kod(k, gh))
 const ev = await proba('aktywność', () => zdarzenia(login, token))
 const repa = await proba('repozytoria', () => pobierz(`https://api.github.com/users/${login}/repos?sort=pushed&per_page=30`, { headers: token ? { authorization: `bearer ${token}` } : {} }))
 if (ev || repa) await dlaMotywow('aktywnosc', (k) => aktywnosc(k, ev, login, repa))
-await writeFile(path.join(KATALOG, '..', 'README.md'), readme(login, nr))
+await writeFile(path.join(KATALOG, '..', 'README.md'), readme(login))
 console.log(`gotowe: status ${status ? 'ok' : 'brak'}, live ${live ? 'ok' : 'brak'}, kod ${gh ? 'ok' : 'zaślepka'}, aktywność ${ev ? ev.length : 'brak'}`)

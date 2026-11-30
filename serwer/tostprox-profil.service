@@ -1,0 +1,21 @@
+[Unit]
+Description=tostprox profil: quiz i glosowanie z profilu GitHub (profil.tostprox.xyz)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/node /opt/tostprox-profil/serwer/serwer.mjs
+Environment=PORT=3009
+Environment=DANE=/var/lib/tostprox-profil/dane.json
+StateDirectory=tostprox-profil
+Restart=always
+RestartSec=5
+User=www-data
+WorkingDirectory=/opt/tostprox-profil
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
