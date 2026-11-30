@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="300" viewBox="0 0 590 300" role="img" aria-label="Portfolio: Moja strona z historią, projektami i stanem serwera na żywo: CPU, RAM i ping liczone w kontenerze, który ją serwuje.">
+  <rect x="1" y="1" width="588" height="298" rx="22" fill="#faf6f1" stroke="#e4d9cc" stroke-width="1.5"/>
+  <rect x="32" y="32" width="56" height="56" rx="16" fill="#c96a12"/>
+  <text x="60" y="72" text-anchor="middle" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="30" font-weight="800" fill="#ffffff">M</text>
+  <text x="106" y="58" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-.4" fill="#1f1712">Portfolio</text>
+  <text x="106" y="82" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#857669">mrtost.tostprox.xyz</text>
+  <g transform="translate(558 48)" text-anchor="end">
+    <circle cx="-8" cy="-5" r="6" fill="#1f8f55"><animate attributeName="opacity" values="1;.35;1" dur="2.4s" repeatCount="indefinite"/></circle>
+    <text x="-22" y="0" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#5c5047">90 ms</text>
+  </g>
+  <text x="32" y="132" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" fill="#5c5047">Moja strona z historią, projektami i stanem</text><text x="32" y="159" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" fill="#5c5047">serwera na żywo: CPU, RAM i ping liczone w</text><text x="32" y="186" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" fill="#5c5047">kontenerze, który ją serwuje.</text>
+  <g transform="translate(32 242)"><rect width="62.8" height="30" rx="15" fill="#f3ece4" stroke="#e4d9cc"/><text x="31.4" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#5c5047">Vite</text></g><g transform="translate(102.8 242)"><rect width="118" height="30" rx="15" fill="#f3ece4" stroke="#e4d9cc"/><text x="59" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#5c5047">JavaScript</text></g><g transform="translate(228.8 242)"><rect width="72" height="30" rx="15" fill="#f3ece4" stroke="#e4d9cc"/><text x="36" y="20" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#5c5047">Nginx</text></g>
+  <path d="M 542 257 h 12 m -5 -5 l 5 5 -5 5" fill="none" stroke="#c96a12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

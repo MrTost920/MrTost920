@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="190" viewBox="0 0 1200 190" role="img" aria-label="Stream MrTosta na Kicku: offline">
+  <style>.pul { animation: pul 1.2s ease-in-out infinite } @keyframes pul { 50% { opacity: .3 } } @media (prefers-reduced-motion: reduce) { * { animation: none !important } }</style>
+  <rect width="1200" height="190" rx="22" fill="#0c0a09"/>
+  <rect x=".5" y=".5" width="1199" height="189" rx="21.5" fill="none" stroke="#2a241f"/>
+  <g transform="translate(48 50)"><rect width="128" height="36" rx="18" fill="#1b1714" stroke="#2a241f"/><circle cx="22" cy="18" r="6" fill="#877c71"/><text x="38" y="24.5" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#b3a99e">offline</text></g>
+       <text x="48" y="122" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#f6f0e9">Streamuję na Kicku jako MrTost</text>
+       <text x="48" y="154" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="17" fill="#b3a99e">Ostatnio: Counter-Strike 2 · Minecraft · Roblox · VALORANT</text>
+  <text x="900" y="96" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="44" font-weight="700" fill="#f6f0e9">13</text><text x="900" y="124" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="15" fill="#877c71">obserwujących</text>
+  <g transform="translate(1040 70)"><rect width="112" height="48" rx="14" fill="#53fc18"/><text x="56" y="31" text-anchor="middle" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="18" font-weight="800" fill="#0b0b0b">Oglądaj</text></g>
+  <text x="1152" y="154" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#877c71">kick.com/mrtost1</text>
+</svg>
