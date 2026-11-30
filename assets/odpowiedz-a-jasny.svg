@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="590" height="96" viewBox="0 0 590 96" role="img" aria-label="Odpowiedź A: DELETE FROM">
+  <rect x="1" y="1" width="588" height="94" rx="20" fill="#faf6f1" stroke="#e4d9cc" stroke-width="1.5"/>
+  <rect x="22" y="22" width="52" height="52" rx="14" fill="#f3ece4" stroke="#c96a12" stroke-width="1.5"/>
+  <text x="48" y="57" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="24" font-weight="800" fill="#c96a12">A</text>
+  <text x="94" y="56" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="21" font-weight="600" fill="#1f1712">DELETE FROM</text>
+  <path d="M 544 48 h 14 m -6 -6 l 6 6 -6 6" fill="none" stroke="#857669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

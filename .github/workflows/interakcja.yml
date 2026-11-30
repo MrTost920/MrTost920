@@ -1,0 +1,42 @@
+name: Quiz i głosowanie
+
+# Nowe zgłoszenie z tytułem „Quiz N: X” albo „Głos: gra”: bot liczy, odpisuje, zamyka i przerysowuje karty.
+# Tytuł i treść zgłoszenia czyta tylko skrypt Node z pliku zdarzenia; nic z nich nie trafia do poleceń powłoki.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: profil
+  cancel-in-progress: false
+
+jobs:
+  bot:
+    if: startsWith(github.event.issue.title, 'Quiz') || startsWith(github.event.issue.title, 'quiz') || startsWith(github.event.issue.title, 'Głos') || startsWith(github.event.issue.title, 'Glos') || startsWith(github.event.issue.title, 'głos') || startsWith(github.event.issue.title, 'glos')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Policz i odpisz
+        run: node skrypty/bot.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Przerysuj karty
+        run: node skrypty/generuj.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Zapisz zmiany
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets README.md dane
+          git diff --cached --quiet && exit 0
+          git commit -m "Quiz i głosowanie: nowa odpowiedź"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
