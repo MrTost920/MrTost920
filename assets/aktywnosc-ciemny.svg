@@ -7,7 +7,7 @@
     <circle cx="58" cy="128" r="6" fill="#f39a3d"/>
     <text x="80" y="134" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f0e9">portfolio</text>
     <text x="190.5" y="134" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="17" fill="#b3a99e">projekt w HTML</text>
-    <text x="1152" y="134" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#877c71">270 dni temu</text><line x1="48" x2="1152" y1="158" y2="158" stroke="#2a241f"/>
+    <text x="1152" y="134" text-anchor="end" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="14" fill="#877c71">271 dni temu</text><line x1="48" x2="1152" y1="158" y2="158" stroke="#2a241f"/>
     <circle cx="58" cy="180" r="6" fill="#f39a3d"/>
     <text x="80" y="186" font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f0e9">vivid-bio</text>
     <text x="190.5" y="186" font-family="'Segoe UI', Inter, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="17" fill="#b3a99e">projekt w CSS</text>
